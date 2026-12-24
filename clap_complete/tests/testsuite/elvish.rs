@@ -248,6 +248,38 @@ error: no candidates
 }
 
 #[test]
+#[cfg(unix)]
+#[cfg(feature = "unstable-shell-tests")]
+fn complete_option_after_positional() {
+    if !common::has_command(CMD) {
+        return;
+    }
+
+    let term = completest::Term::new();
+    let mut runtime = common::load_runtime::<RuntimeBuilder>("static", "exhaustive");
+
+    let input = "exhaustive alias --\t";
+    let expected = snapbox::str![[r#"
+% exhaustive alias --flag
+ COMPLETING argument  
+--flag         cmd flag  --help         Print help  --option       cmd option
+--flg          cmd flag  --opt          cmd option
+"#]];
+    let actual = runtime.complete(input, &term).unwrap();
+    assert_data_eq!(actual, expected);
+
+    let input = "exhaustive alias value --\t";
+    let expected = snapbox::str![[r#"
+% exhaustive alias value --flag
+ COMPLETING argument  
+--flag         cmd flag  --help         Print help  --option       cmd option
+--flg          cmd flag  --opt          cmd option
+"#]];
+    let actual = runtime.complete(input, &term).unwrap();
+    assert_data_eq!(actual, expected);
+}
+
+#[test]
 #[cfg(all(unix, feature = "unstable-dynamic"))]
 #[cfg(feature = "unstable-shell-tests")]
 fn register_dynamic_env() {
